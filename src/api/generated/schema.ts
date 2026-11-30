@@ -1807,6 +1807,8 @@ export interface components {
             /** Format: int64 */
             latencyMs?: number;
             message?: string;
+            /** @enum {string} */
+            failureKind?: "NO_CREDIT" | "RATE_LIMIT" | "INVALID_MODEL" | "INVALID_KEY" | "INVALID_BASE_URL" | "PERMISSION_DENIED" | "TIMEOUT" | "UNREACHABLE" | "PROVIDER_UNAVAILABLE" | "UNKNOWN";
         };
         AiModelListRequest: {
             /** @enum {string} */
@@ -1821,6 +1823,8 @@ export interface components {
             source?: "PROVIDER" | "SUGGESTED";
             models?: string[];
             message?: string;
+            /** @enum {string} */
+            failureKind?: "NO_CREDIT" | "RATE_LIMIT" | "INVALID_MODEL" | "INVALID_KEY" | "INVALID_BASE_URL" | "PERMISSION_DENIED" | "TIMEOUT" | "UNREACHABLE" | "PROVIDER_UNAVAILABLE" | "UNKNOWN";
         };
         RenameConversationRequest: {
             title: string;

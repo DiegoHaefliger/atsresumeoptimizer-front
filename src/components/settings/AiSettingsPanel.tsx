@@ -20,10 +20,26 @@ import { AiQuickStart } from "./AiQuickStart";
 import type { GeneralDraft } from "./GenerationParams";
 import { ProviderEditor } from "./ProviderEditor";
 import { ProviderList } from "./ProviderList";
-import { isConfigured, providerState } from "./providerStatus";
+import { isConfigured, providerState, type ProviderHealth } from "./providerStatus";
 
 const LOAD_TIMEOUT_MS = 20_000;
 const EMPTY_QUEUE_ERROR = "Nenhum provedor está em uso. Abra um provedor configurado e clique em Usar este provedor.";
+
+function healthOf(list: AiModelList): ProviderHealth | undefined {
+	if (list.source === "PROVIDER") {
+		return { ok: true };
+	}
+	return list.failureKind ? { ok: false, kind: list.failureKind, message: list.message } : undefined;
+}
+
+const TEST_ONLY_FAILURES = new Set(["NO_CREDIT", "RATE_LIMIT", "INVALID_MODEL"]);
+
+function nextHealth(current: ProviderHealth | undefined, fromList: ProviderHealth | undefined): ProviderHealth | undefined {
+	if (current?.ok === false && TEST_ONLY_FAILURES.has(current.kind) && fromList?.ok) {
+		return current;
+	}
+	return fromList ?? current;
+}
 
 function draftOf(provider: AiProviderView): ProviderDraft {
 	return {
@@ -57,7 +73,7 @@ export function AiSettingsPanel() {
 	const [testError, setTestError] = useState<string | null>(null);
 	const [modelList, setModelList] = useState<AiModelList | null>(null);
 	const [loadingModels, setLoadingModels] = useState(false);
-	const [reachable, setReachable] = useState<Record<string, boolean | undefined>>({});
+	const [health, setHealth] = useState<Record<string, ProviderHealth | undefined>>({});
 
 	function apply(loaded: AiSettingsView) {
 		const loadedQueue = queueOf(loaded);
@@ -77,7 +93,7 @@ export function AiSettingsPanel() {
 		setDirty(false);
 		clearTest();
 		loadModels(first, loadedDrafts[first]);
-		setReachable({});
+		setHealth({});
 		(loaded.providers ?? [])
 			.filter((provider) => provider.provider !== first && (!provider.requiresApiKey || provider.apiKeySource !== "NONE"))
 			.forEach((provider) => fetchModels(provider.provider as AiProvider, loadedDrafts[provider.provider as AiProvider]));
@@ -99,7 +115,7 @@ export function AiSettingsPanel() {
 				message: errorMessage(err, "Não deu pra listar os modelos. Mostrando os sugeridos."),
 			};
 		}
-		setReachable((current) => ({ ...current, [provider]: list.source === "PROVIDER" }));
+		setHealth((current) => ({ ...current, [provider]: nextHealth(current[provider], healthOf(list)) }));
 		return list;
 	}
 
@@ -143,7 +159,7 @@ export function AiSettingsPanel() {
 		}
 		setDrafts((current) => ({ ...current, [selected]: { ...current[selected], [field]: value } }));
 		if (field === "baseUrl") {
-			setReachable((current) => ({ ...current, [selected]: false }));
+			setHealth((current) => ({ ...current, [selected]: undefined }));
 		}
 		markDirty();
 	}
@@ -151,7 +167,7 @@ export function AiSettingsPanel() {
 	function updateApiKey(value: string) {
 		updateDraft("apiKey", value);
 		if (selected) {
-			setReachable((current) => ({ ...current, [selected]: undefined }));
+			setHealth((current) => ({ ...current, [selected]: undefined }));
 		}
 		if (selected && value !== "" && queue.length === 0) {
 			setQueue([selected]);
@@ -280,7 +296,10 @@ export function AiSettingsPanel() {
 		try {
 			const result = await apiPostJson<AiConnectionTestResult>("/api/v1/ai-settings/test", testRequest(selected, general));
 			setTestResult(result);
-			setReachable((current) => ({ ...current, [selected]: result.success === true }));
+			setHealth((current) => ({
+				...current,
+				[selected]: result.success ? { ok: true } : { ok: false, kind: result.failureKind ?? "UNKNOWN", message: result.message },
+			}));
 			if (result.success && !queue.includes(selected)) {
 				setQueue((current) => [...current, selected]);
 				setDirty(true);
@@ -310,7 +329,7 @@ export function AiSettingsPanel() {
 			baseUrl: drafts[id]?.baseUrl ?? "",
 			model: drafts[id]?.model ?? "",
 			inQueue: queue.includes(id),
-			reachable: reachable[id],
+			health: health[id],
 		});
 	};
 	const draftModels = Object.fromEntries(Object.entries(drafts).map(([provider, item]) => [provider, item.model]));
@@ -321,7 +340,7 @@ export function AiSettingsPanel() {
 
 	return (
 		<>
-			<p className="page-subtitle">
+			<p className="page-subtitle settings-intro">
 				Escolha um provedor na lista, cole a chave, teste e salve. Com mais de um em uso, o app passa pro próximo quando
 				um falha. As chaves ficam criptografadas no seu computador e nunca voltam pra tela.
 			</p>
@@ -347,6 +366,7 @@ export function AiSettingsPanel() {
 							selected={selected}
 							models={draftModels}
 							stateOf={stateOf}
+							healthOf={(provider) => health[provider.provider as AiProvider]}
 							onSelect={selectProvider}
 							onMove={moveProvider}
 						/>
@@ -358,6 +378,7 @@ export function AiSettingsPanel() {
 							modelList={modelList?.provider === selected ? modelList : null}
 							loadingModels={loadingModels}
 							state={stateOf(current)}
+							health={health[selected]}
 							position={queue.includes(selected) ? queue.indexOf(selected) + 1 : null}
 							queueSize={queue.length}
 							testBlocker={testBlocker(current, draft)}
