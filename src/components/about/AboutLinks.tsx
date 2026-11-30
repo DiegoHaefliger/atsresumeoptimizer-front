@@ -1,19 +1,20 @@
 import type { ComponentType, SVGProps } from "react";
 import {
+	ClipboardCheckIcon,
+	CopyIcon,
 	DownloadIcon,
 	ExternalLinkIcon,
 	GitHubIcon,
 	LinkedInIcon,
+	MailIcon,
 	TagIcon,
 } from "../icons";
 import { PROJECT_LINKS } from "../../lib/projectLinks";
+import { useCopyFeedback } from "../../lib/useCopyFeedback";
 
-type AboutLink = {
-	title: string;
-	description: string;
-	href: string;
-	Icon: ComponentType<SVGProps<SVGSVGElement>>;
-};
+type AboutIcon = ComponentType<SVGProps<SVGSVGElement>>;
+
+type AboutLink = { title: string; description: string; Icon: AboutIcon } & ({ href: string } | { copyText: string });
 
 type AboutLinkGroup = {
 	id: string;
@@ -49,11 +50,40 @@ const LINK_GROUPS: AboutLinkGroup[] = [
 		links: [
 			{ title: "GitHub", description: "Outros projetos e contribuições.", href: PROJECT_LINKS.github, Icon: GitHubIcon },
 			{ title: "LinkedIn", description: "Contato profissional.", href: PROJECT_LINKS.linkedin, Icon: LinkedInIcon },
+			{ title: "E-mail", description: PROJECT_LINKS.email, copyText: PROJECT_LINKS.email, Icon: MailIcon },
 		],
 	},
 ];
 
-const hostOf = (href: string) => new URL(href).host.replace(/^www\./, "");
+function CardBody({ title, description, Icon, children }: { title: string; description: string; Icon: AboutIcon; children: React.ReactNode }) {
+	return (
+		<>
+			<span className="about-card-icon">
+				<Icon />
+			</span>
+			<span className="about-card-text">
+				<strong>{title}</strong>
+				<span>{description}</span>
+			</span>
+			{children}
+		</>
+	);
+}
+
+function CopyCard({ title, description, Icon, copyText }: { title: string; description: string; Icon: AboutIcon; copyText: string }) {
+	const { copied, copy } = useCopyFeedback();
+
+	return (
+		<button type="button" className="about-card panel" onClick={() => copy(copyText).catch(() => undefined)} title="Copiar e-mail">
+			<CardBody title={title} description={copied ? "E-mail copiado" : description} Icon={Icon}>
+				{copied ? <ClipboardCheckIcon className="about-card-arrow about-card-copied" /> : <CopyIcon className="about-card-arrow" />}
+				<span className="sr-only" role="status">
+					{copied ? "E-mail copiado" : "Clique para copiar o e-mail"}
+				</span>
+			</CardBody>
+		</button>
+	);
+}
 
 export function AboutLinks() {
 	return (
@@ -65,20 +95,18 @@ export function AboutLinks() {
 						<p>{group.subtitle}</p>
 					</header>
 					<ul className="about-links">
-						{group.links.map(({ title, description, href, Icon }) => (
-							<li key={href}>
-								<a className="about-card panel" href={href} target="_blank" rel="noreferrer">
-									<span className="about-card-icon">
-										<Icon />
-									</span>
-									<span className="about-card-text">
-										<strong>{title}</strong>
-										<span>{description}</span>
-										<small className="about-card-host">{hostOf(href)}</small>
-									</span>
-									<ExternalLinkIcon className="about-card-arrow" />
-									<span className="sr-only">(abre em nova aba)</span>
-								</a>
+						{group.links.map((link) => (
+							<li key={"href" in link ? link.href : link.copyText}>
+								{"href" in link ? (
+									<a className="about-card panel" href={link.href} target="_blank" rel="noreferrer">
+										<CardBody title={link.title} description={link.description} Icon={link.Icon}>
+											<ExternalLinkIcon className="about-card-arrow" />
+											<span className="sr-only">(abre em nova aba)</span>
+										</CardBody>
+									</a>
+								) : (
+									<CopyCard title={link.title} description={link.description} Icon={link.Icon} copyText={link.copyText} />
+								)}
 							</li>
 						))}
 					</ul>
