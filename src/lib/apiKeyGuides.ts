@@ -32,7 +32,7 @@ export const PROVIDER_GUIDES: Partial<Record<AiProvider, KeyGuide>> = {
 			"Clique no botão acima e entre com a sua conta Google (a mesma do Gmail serve).",
 			"Aceite os termos, se aparecerem, e clique em \"Criar chave de API\" (Create API key).",
 			"Se pedir um projeto, escolha o que aparecer na lista ou deixe o Google criar um.",
-			"Clique em \"Copiar\" ao lado da chave criada e cole no campo abaixo.",
+			"Clique em \"Copiar\" ao lado da chave criada e cole no campo Chave de API.",
 		],
 		note: "No plano grátis o Google pode usar o conteúdo enviado para melhorar os produtos dele. Se isso incomoda, ative o faturamento no AI Studio.",
 	},
@@ -46,7 +46,7 @@ export const PROVIDER_GUIDES: Partial<Record<AiProvider, KeyGuide>> = {
 			"Clique no botão acima e entre ou crie a sua conta (dá pra usar a conta Google). A conta do ChatGPT Plus não inclui créditos de API.",
 			"No menu Settings > Billing, cadastre um cartão e compre créditos. Sem crédito a chave não funciona.",
 			"Volte para API keys e clique em \"Create new secret key\". Dê um nome qualquer e confirme.",
-			"Copie a chave na hora (ela só aparece uma vez) e cole no campo abaixo.",
+			"Copie a chave na hora (ela só aparece uma vez) e cole no campo Chave de API.",
 		],
 	},
 	ANTHROPIC: {
@@ -59,7 +59,7 @@ export const PROVIDER_GUIDES: Partial<Record<AiProvider, KeyGuide>> = {
 			"Clique no botão acima e entre ou crie a sua conta. A assinatura do Claude Pro não inclui créditos de API.",
 			"Em Billing, cadastre um cartão e compre créditos. Sem crédito a chave não funciona.",
 			"Em API Keys, clique em \"Create Key\", dê um nome e confirme.",
-			"Copie a chave na hora (ela só aparece uma vez) e cole no campo abaixo.",
+			"Copie a chave na hora (ela só aparece uma vez) e cole no campo Chave de API.",
 		],
 	},
 	OLLAMA: {
@@ -90,7 +90,7 @@ export const COMPATIBLE_PRESETS: CompatiblePreset[] = [
 		steps: [
 			"Clique no botão acima e entre com a conta Google ou GitHub.",
 			"Clique em \"Create API Key\", dê um nome e confirme.",
-			"Copie a chave e cole no campo abaixo.",
+			"Copie a chave e cole no campo Chave de API.",
 		],
 	},
 	{
@@ -105,7 +105,7 @@ export const COMPATIBLE_PRESETS: CompatiblePreset[] = [
 		steps: [
 			"Clique no botão acima e crie a sua conta.",
 			"Clique em \"Create API Key\", dê um nome e confirme.",
-			"Copie a chave e cole no campo abaixo. Para usar sem pagar, escolha um modelo que termina em :free.",
+			"Copie a chave e cole no campo Chave de API. Para usar sem pagar, escolha um modelo que termina em :free.",
 		],
 	},
 	{
@@ -119,7 +119,7 @@ export const COMPATIBLE_PRESETS: CompatiblePreset[] = [
 		steps: [
 			"Clique no botão acima e crie a sua conta.",
 			"Em Top up, coloque um pouco de crédito.",
-			"Em API keys, clique em \"Create new API key\", copie e cole no campo abaixo.",
+			"Em API keys, clique em \"Create new API key\", copie e cole no campo Chave de API.",
 		],
 	},
 ];

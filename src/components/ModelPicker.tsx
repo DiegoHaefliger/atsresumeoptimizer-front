@@ -8,11 +8,13 @@ type ModelPickerProps = {
 	value: string;
 	onChange: (value: string) => void;
 	emptyLabel?: string;
+	hint?: string;
 };
 
-export function ModelPicker({ label, models, value, onChange, emptyLabel }: ModelPickerProps) {
+export function ModelPicker({ label, models, value, onChange, emptyLabel, hint }: ModelPickerProps) {
 	const [typing, setTyping] = useState(false);
 	const custom = typing || (value !== "" && !models.includes(value));
+	const hasSpaces = /\s/.test(value.trim());
 
 	return (
 		<label>
@@ -40,9 +42,18 @@ export function ModelPicker({ label, models, value, onChange, emptyLabel }: Mode
 				<input
 					value={value}
 					onChange={(event) => onChange(event.target.value)}
-					placeholder="Nome exato do modelo"
+					placeholder="Nome exato do modelo, ex.: gemini-2.5-flash"
 					aria-label={`${label} (nome digitado)`}
+					aria-invalid={hasSpaces}
+					spellCheck={false}
 				/>
+			)}
+			{hasSpaces ? (
+				<span className="field-error">
+					Use o nome técnico do modelo, sem espaços (ex.: gemini-2.5-flash), não o nome de exibição.
+				</span>
+			) : (
+				hint && <span className="field-hint">{hint}</span>
 			)}
 		</label>
 	);
