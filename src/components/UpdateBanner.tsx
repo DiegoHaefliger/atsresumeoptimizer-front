@@ -1,19 +1,23 @@
-import { useState } from "react";
-import { dismissedUpdate, dismissUpdate } from "../lib/dismissedUpdate";
+import { useEffect, useState } from "react";
 import { useAppVersion } from "../lib/useAppVersion";
 import { DownloadIcon } from "./icons";
 
+export const UPDATE_REMINDER_MS = 6 * 60 * 60 * 1000;
+
 export function UpdateBanner() {
 	const version = useAppVersion();
-	const [dismissed, setDismissed] = useState(dismissedUpdate);
+	const [dismissed, setDismissed] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (dismissed === null) {
+			return;
+		}
+		const timer = setTimeout(() => setDismissed(null), UPDATE_REMINDER_MS);
+		return () => clearTimeout(timer);
+	}, [dismissed]);
 
 	if (!version?.updateAvailable || !version.latest || !version.releaseUrl || version.latest === dismissed) {
 		return null;
-	}
-
-	function dismiss(latest: string) {
-		dismissUpdate(latest);
-		setDismissed(latest);
 	}
 
 	return (
@@ -26,7 +30,7 @@ export function UpdateBanner() {
 				<a className="update-banner-download" href={version.releaseUrl} target="_blank" rel="noreferrer">
 					Baixar
 				</a>
-				<button type="button" className="btn-secondary btn-small" onClick={() => dismiss(version.latest!)}>
+				<button type="button" className="btn-secondary btn-small" onClick={() => setDismissed(version.latest ?? null)}>
 					Agora não
 				</button>
 			</div>
