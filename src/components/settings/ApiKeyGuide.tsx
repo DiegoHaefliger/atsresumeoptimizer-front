@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { KeyGuide } from "../../lib/apiKeyGuides";
 import { Badge } from "../Badge";
+import { ChevronDownIcon } from "../icons";
 
 type ApiKeyGuideProps = {
 	guide: KeyGuide;
@@ -21,6 +22,7 @@ export function ApiKeyGuide({ guide, providerLabel, open }: ApiKeyGuideProps) {
 			<summary>
 				Como conseguir o acesso ao {providerLabel}
 				<Badge tone={guide.costTone}>{guide.cost}</Badge>
+				<ChevronDownIcon className="key-guide-chevron" aria-hidden="true" />
 			</summary>
 			<a href={guide.keyUrl} target="_blank" rel="noopener noreferrer" className="key-guide-open">
 				{guide.keyUrlLabel} ↗

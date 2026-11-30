@@ -38,7 +38,7 @@ export function GoogleCalendarSettings() {
 
 	if (failed) {
 		return (
-			<section className="panel panel-body form form-narrow">
+			<section className="panel panel-body form">
 				<StateMessage variant="error" layout="inline" message="Não deu pra carregar a integração com o Google." />
 				<button type="button" className="btn-secondary btn-small" onClick={reload}>
 					Tentar de novo
@@ -51,11 +51,10 @@ export function GoogleCalendarSettings() {
 	}
 
 	return (
-		<section className="panel panel-body form form-narrow google-panel">
-			<h2>Google Agenda</h2>
+		<section className="panel panel-body form google-panel">
 			<p className="field-hint">
-				Conecte sua conta para os agendamentos aparecerem no Google Agenda, com os lembretes configurados acima. É
-				opcional: sem conectar, a agenda do app continua funcionando.
+				Conecte sua conta para os agendamentos aparecerem no Google Agenda, com os lembretes configurados em
+				Notificações. É opcional: sem conectar, a agenda do app continua funcionando.
 			</p>
 			{returned === "connected" && <StateMessage variant="empty" layout="inline" message="Conta Google conectada." />}
 			{returned === "error" && (
