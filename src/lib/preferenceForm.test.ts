@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addBenefit, clampMaxResults, criteriaSummary, describeSearch, isSameForm, searchMaxResultsValue, toForm, toRequest } from "./preferenceForm";
+import { addBenefit, clampMaxResults, criteriaSummary, describeSearch, isSameForm, searchMaxResultsValue, sectionFromParam, toForm, toRequest } from "./preferenceForm";
 
 const empty = toForm({});
 
@@ -69,5 +69,15 @@ describe("preferenceForm", () => {
 		expect(clampMaxResults("100")).toBe("100");
 		expect(clampMaxResults("42")).toBe("42");
 		expect(clampMaxResults("")).toBe("");
+	});
+
+	it("opens the section asked in the link, including the old tab names", () => {
+		expect(sectionFromParam("search")).toBe("search");
+		expect(sectionFromParam("format")).toBe("profile");
+		expect(sectionFromParam("places")).toBe("profile");
+		expect(sectionFromParam("pay")).toBe("score");
+		expect(sectionFromParam("benefits")).toBe("score");
+		expect(sectionFromParam("unknown")).toBeNull();
+		expect(sectionFromParam(null)).toBeNull();
 	});
 });
