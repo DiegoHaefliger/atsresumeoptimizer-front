@@ -58,16 +58,16 @@ export function BulletsSkeleton({ count = 3 }: { count?: number }) {
 	);
 }
 
-export function SettingsLayoutSkeleton({ label, asideHeight }: { label: string; asideHeight: number }) {
+export function SettingsLayoutSkeleton({ label, asideHeight }: { label: string; asideHeight?: number }) {
 	return (
-		<div className="settings-layout" role="status" aria-busy="true">
+		<div className={asideHeight ? "settings-layout" : "settings-main"} role="status" aria-busy="true">
 			<span className="sr-only">{label}</span>
 			<div className="settings-main">
 				{Array.from({ length: 3 }).map((_, index) => (
 					<Skeleton key={index} width="100%" height={180} radius="var(--radius-lg)" />
 				))}
 			</div>
-			<Skeleton width="100%" height={asideHeight} radius="var(--radius-lg)" />
+			{asideHeight && <Skeleton width="100%" height={asideHeight} radius="var(--radius-lg)" />}
 		</div>
 	);
 }
