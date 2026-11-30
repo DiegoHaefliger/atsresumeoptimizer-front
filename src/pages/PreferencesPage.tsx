@@ -1,23 +1,19 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiGet, apiPutJson, errorMessage } from "../api/client";
 import type { JobPreferenceResponse } from "../api/types";
-import { PageTabs } from "../components/PageTabs";
-import { UsageLegend } from "../components/preferences/UsageLegend";
+import { ProfileSection } from "../components/preferences/ProfileSection";
+import { ScoreSection } from "../components/preferences/ScoreSection";
 import { SearchSection } from "../components/preferences/SearchSection";
 import { SaveBar } from "../components/SaveBar";
-import { BenefitsSection } from "../components/preferences/BenefitsSection";
-import { CriteriaSummary } from "../components/preferences/CriteriaSummary";
-import { FormatSection } from "../components/preferences/FormatSection";
-import { PaySection } from "../components/preferences/PaySection";
-import { PlacesSection } from "../components/preferences/PlacesSection";
 import { SettingsLayoutSkeleton } from "../components/Skeleton";
 import { StateMessage } from "../components/StateMessage";
 import {
 	addBenefit,
 	isSameForm,
 	searchMaxResultsValue,
-	SECTION_TITLES,
+	sectionAnchor,
+	sectionFromParam,
 	toForm,
 	toRequest,
 	type PreferenceForm,
@@ -26,16 +22,15 @@ import {
 import { isCronShaped } from "../lib/searchSchedule";
 import { useUnsavedWarning } from "../lib/useUnsavedWarning";
 
-const SECTIONS = Object.keys(SECTION_TITLES) as PreferenceSection[];
+function goToSection(section: PreferenceSection) {
+	document.getElementById(sectionAnchor(section))?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 export function PreferencesPage() {
 	const [form, setForm] = useState<PreferenceForm | null>(null);
 	const [stored, setStored] = useState<PreferenceForm | null>(null);
 	const [params] = useSearchParams();
-	const [section, setSection] = useState<PreferenceSection>(() => {
-		const requested = params.get("section");
-		return SECTIONS.find((value) => value === requested) ?? "format";
-	});
+	const requested = useRef(sectionFromParam(params.get("section")));
 	const [loadError, setLoadError] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [saved, setSaved] = useState(false);
@@ -43,6 +38,13 @@ export function PreferencesPage() {
 	const dirty = form !== null && stored !== null && !isSameForm(form, stored);
 
 	useUnsavedWarning(dirty);
+
+	useEffect(() => {
+		if (form && requested.current) {
+			goToSection(requested.current);
+			requested.current = null;
+		}
+	}, [form]);
 
 	useEffect(() => {
 		apiGet<JobPreferenceResponse>("/api/v1/job-preference")
@@ -76,10 +78,12 @@ export function PreferencesPage() {
 		}
 		if (searchMaxResultsValue(form) === null) {
 			setError("Informe um máximo de vagas por busca entre 1 e 100.");
+			goToSection("search");
 			return;
 		}
 		if (!isCronShaped(form.searchCron)) {
 			setError("O agendamento precisa ter 6 campos: segundo minuto hora dia mês dia-da-semana.");
+			goToSection("search");
 			return;
 		}
 		setError(null);
@@ -112,31 +116,21 @@ export function PreferencesPage() {
 					<span className="eyebrow">Preferências</span>
 					<h1>O que você espera de uma vaga</h1>
 					<p className="page-subtitle">
-						Usamos isso pra dar uma nota de aderência a cada vaga analisada. Deixe em branco o que não importa pra
-						você: critério em branco não entra na nota.
+						Funciona em duas etapas: o app busca vagas nos sites com o que você procura e depois dá a cada uma
+						uma nota de aderência. As que alcançam a nota mínima aparecem em Sugeridas. Preencha só o que
+						importa: o que ficar em branco não conta.
 					</p>
 				</div>
 			</header>
 
 			{!form ? (
-				<SettingsLayoutSkeleton label="Carregando preferências..." asideHeight={320} />
+				<SettingsLayoutSkeleton label="Carregando preferências..." />
 			) : (
-				<form onSubmit={handleSubmit} className="settings-layout">
+				<form onSubmit={handleSubmit} className="pref-form">
 					<div className="settings-main">
-						<PageTabs
-							label="Seções de preferências"
-							options={SECTIONS.map((value) => ({ value, label: SECTION_TITLES[value] }))}
-							value={section}
-							onChange={setSection}
-						/>
-						<UsageLegend />
-						{section === "format" && <FormatSection form={form} onChange={update} />}
-						{section === "pay" && <PaySection form={form} onChange={update} />}
-						{section === "benefits" && (
-							<BenefitsSection form={form} onChange={update} onAddBenefit={handleAddBenefit} />
-						)}
-						{section === "places" && <PlacesSection form={form} onChange={update} />}
-						{section === "search" && <SearchSection form={form} onChange={update} />}
+						<ProfileSection form={form} onChange={update} />
+						<ScoreSection form={form} onChange={update} onAddBenefit={handleAddBenefit} />
+						<SearchSection form={form} onChange={update} onGoToProfile={() => goToSection("profile")} />
 						<SaveBar
 							label="Salvar preferências"
 							saveText="Salvar preferências"
@@ -147,9 +141,6 @@ export function PreferencesPage() {
 						/>
 					</div>
 
-					<aside className="settings-aside">
-						<CriteriaSummary form={form} onSelect={setSection} />
-					</aside>
 				</form>
 			)}
 		</div>

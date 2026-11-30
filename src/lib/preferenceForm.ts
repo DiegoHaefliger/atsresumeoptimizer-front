@@ -7,7 +7,7 @@ export const DEFAULT_MIN_ADHERENCE = 70;
 export const MAX_RESULTS_LIMIT = 100;
 export const ALL_SEARCH_SITES = Object.keys(SEARCH_SITE_LABELS) as SearchSite[];
 
-export type PreferenceSection = "format" | "pay" | "benefits" | "places" | "search";
+export type PreferenceSection = "profile" | "score" | "search";
 
 export type PreferenceForm = {
 	workModels: WorkModel[];
@@ -32,13 +32,39 @@ export type PreferenceForm = {
 
 export type PreferenceCriterion = { label: string; section: PreferenceSection; active: boolean };
 
-export const SECTION_TITLES: Record<PreferenceSection, string> = {
-	format: "Formato da vaga",
-	pay: "Remuneração",
-	benefits: "Benefícios",
-	places: "Local e empresas",
-	search: "Busca de vagas",
+export const PREFERENCE_SECTIONS: Record<PreferenceSection, { title: string; description: string }> = {
+	profile: {
+		title: "O que você procura",
+		description: "Define quais vagas o app busca nos sites. Também conta na nota: vaga que bate ganha ponto, vaga que não bate perde.",
+	},
+	score: {
+		title: "O que pesa na nota",
+		description: "Não muda quais vagas chegam da busca. Só ajusta a nota de cada uma e decide quais aparecem em Sugeridas.",
+	},
+	search: {
+		title: "Busca automática",
+		description: "Onde e quando o app procura vagas: sozinho, no horário escolhido, ou quando você clica em Buscar novas vagas.",
+	},
 };
+
+export const sectionAnchor = (section: PreferenceSection) => `pref-${section}`;
+
+const LEGACY_SECTIONS: Record<string, PreferenceSection> = {
+	format: "profile",
+	places: "profile",
+	pay: "score",
+	benefits: "score",
+};
+
+export function sectionFromParam(raw: string | null): PreferenceSection | null {
+	if (!raw) {
+		return null;
+	}
+	if (Object.hasOwn(PREFERENCE_SECTIONS, raw)) {
+		return raw as PreferenceSection;
+	}
+	return LEGACY_SECTIONS[raw] ?? null;
+}
 
 export function toForm(preference: JobPreferenceResponse): PreferenceForm {
 	const benefits = (preference.benefits ?? []).map((value) => matchingOption(BENEFIT_OPTIONS, value) ?? value);
@@ -115,21 +141,21 @@ export function addBenefit(form: PreferenceForm, value: string): PreferenceForm 
 
 export function criteriaSummary(form: PreferenceForm): PreferenceCriterion[] {
 	return [
-		{ label: "Modelo de trabalho", section: "format", active: form.workModels.length > 0 },
-		{ label: "Tipo de contrato", section: "format", active: form.contractTypes.length > 0 },
-		{ label: "Senioridade", section: "format", active: form.seniorities.length > 0 },
-		{ label: "Remuneração", section: "pay", active: Boolean(form.minSalary || form.desiredSalary) },
-		{ label: "Benefícios", section: "benefits", active: form.benefits.length > 0 },
-		{
-			label: "Empresa",
-			section: "places",
-			active: form.preferredCompanies.length > 0 || form.avoidedCompanies.length > 0,
-		},
-		{ label: "Localização", section: "places", active: form.locations.length > 0 },
 		{
 			label: "Cargos e palavras-chave",
-			section: "search",
+			section: "profile",
 			active: form.searchKeywords.length > 0 || form.searchExcludedKeywords.length > 0,
+		},
+		{ label: "Senioridade", section: "profile", active: form.seniorities.length > 0 },
+		{ label: "Modelo de trabalho", section: "profile", active: form.workModels.length > 0 },
+		{ label: "Tipo de contrato", section: "profile", active: form.contractTypes.length > 0 },
+		{ label: "Localização", section: "profile", active: form.locations.length > 0 },
+		{ label: "Remuneração", section: "score", active: Boolean(form.minSalary || form.desiredSalary) },
+		{ label: "Benefícios", section: "score", active: form.benefits.length > 0 },
+		{
+			label: "Empresa",
+			section: "score",
+			active: form.preferredCompanies.length > 0 || form.avoidedCompanies.length > 0,
 		},
 	];
 }
