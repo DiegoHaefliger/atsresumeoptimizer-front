@@ -438,6 +438,15 @@ export function TagIcon(props: SVGProps<SVGSVGElement>) {
 	);
 }
 
+export function MailIcon(props: SVGProps<SVGSVGElement>) {
+	return (
+		<Icon {...props}>
+			<rect x="2" y="4" width="20" height="16" rx="2" />
+			<path d="m22 7-10 6L2 7" />
+		</Icon>
+	);
+}
+
 export function GitHubIcon(props: SVGProps<SVGSVGElement>) {
 	return (
 		<Icon {...props}>

@@ -2,7 +2,7 @@ import type { AiProvider, AiProviderView } from "../../api/types";
 import { Badge } from "../Badge";
 import { ChevronDownIcon, ChevronUpIcon } from "../icons";
 import { ProviderLogo } from "./ProviderLogo";
-import { STATE_ORDER, stateBadge, type ProviderState } from "./providerStatus";
+import { STATE_ORDER, stateBadge, type ProviderHealth, type ProviderState } from "./providerStatus";
 
 type ProviderListProps = {
 	providers: AiProviderView[];
@@ -10,6 +10,7 @@ type ProviderListProps = {
 	selected: AiProvider;
 	models: Record<string, string>;
 	stateOf: (provider: AiProviderView) => ProviderState;
+	healthOf: (provider: AiProviderView) => ProviderHealth | undefined;
 	onSelect: (provider: AiProvider) => void;
 	onMove: (provider: AiProvider, offset: -1 | 1) => void;
 };
@@ -22,7 +23,7 @@ const SHORT_LABELS: Partial<Record<AiProvider, string>> = {
 
 const shortLabel = (provider: AiProviderView) => SHORT_LABELS[provider.provider as AiProvider] ?? provider.label ?? "";
 
-export function ProviderList({ providers, queue, selected, models, stateOf, onSelect, onMove }: ProviderListProps) {
+export function ProviderList({ providers, queue, selected, models, stateOf, healthOf, onSelect, onMove }: ProviderListProps) {
 	const inUse = queue
 		.map((id) => providers.find((provider) => provider.provider === id))
 		.filter((provider): provider is AiProviderView => provider !== undefined);
@@ -37,7 +38,7 @@ export function ProviderList({ providers, queue, selected, models, stateOf, onSe
 	function item(provider: AiProviderView, orderIndex?: number) {
 		const id = provider.provider as AiProvider;
 		const position = queue.indexOf(id);
-		const state = stateBadge(stateOf(provider), position >= 0 ? position + 1 : null, ordered);
+		const state = stateBadge(stateOf(provider), healthOf(provider), position >= 0 ? position + 1 : null, ordered);
 		const isSelected = id === selected;
 		return (
 			<li key={id} className={`provider-item${isSelected ? " provider-item-selected" : ""}`}>

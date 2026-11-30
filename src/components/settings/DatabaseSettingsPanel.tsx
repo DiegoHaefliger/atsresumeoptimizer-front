@@ -107,7 +107,7 @@ export function DatabaseSettingsPanel({ settings }: { settings: DatabaseSettings
 
 	return (
 		<>
-			<p className="page-subtitle">
+			<p className="page-subtitle settings-intro">
 				Por padrão os dados ficam num banco dentro deste computador. Aqui dá pra usar um PostgreSQL externo, por exemplo
 				numa VPS, para não depender do computador ou ter backup no servidor.
 			</p>

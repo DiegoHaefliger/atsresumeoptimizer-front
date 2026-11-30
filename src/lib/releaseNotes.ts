@@ -14,6 +14,26 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
 	{
+		version: "1.1.16",
+		date: "2026-11-30",
+		summary: "Tela de Inteligência artificial refeita, com lista de provedores, status de cada um e mensagens de erro claras no teste; Preferências reorganizadas em três seções que explicam como cada campo é usado; Google Agenda em aba própria; e o currículo adaptado respeitando cargo, período, empresa e formação do original.",
+		changes: [
+			{ kind: "feat", text: "Configurações › Inteligência artificial foi refeita. À esquerda, a lista de provedores com o logo e o status de cada um: Em uso, Configurado, Desabilitado ou o problema encontrado (Sem créditos, Chave inválida, Limite de uso, Modelo inválido, Sem permissão, Sem resposta). À direita, um painel único com o interruptor Usar este provedor, a chave, o passo a passo para conseguir o acesso, o modelo e o botão Testar conexão. A ordem de uso e as setas para mudar a ordem só aparecem quando há dois ou mais provedores em uso." },
+			{ kind: "feat", text: "O teste de conexão só libera depois de colar a chave e escolher o modelo, e diz o que falta. Se alguém colar o endereço do Google Gemini em Compatível com OpenAI, o app sugere usar o provedor Google Gemini; nomes de modelo com espaço, como Gemini 2.5 Pro, são recusados com a explicação de que é preciso o nome técnico, como gemini-2.5-flash." },
+			{ kind: "feat", text: "Ao testar a conexão com a IA, o erro do provedor agora vem em português e diz o que fazer: conta sem créditos, limite de uso, chave recusada, modelo inexistente, endereço errado, acesso negado, tempo esgotado, provedor instável ou Ollama fechado. Quando o erro ainda não tem tradução, aparece a mensagem original do provedor." },
+			{ kind: "feat", text: "Ao abrir a tela, o app consulta cada provedor configurado para mostrar se ele está respondendo. Um provedor configurado que não responde, como o Ollama fechado, aparece como Sem resposta em vez de parecer pronto." },
+			{ kind: "feat", text: "Preferências agora é uma página só, com três seções: O que você procura, O que pesa na nota e Busca automática. Cada seção e cada grupo explica como o campo é usado: o que muda a busca de vagas, o que só entra na nota de aderência e como cada critério pontua. Cargos e palavras-chave vêm primeiro, os benefícios ficam recolhidos com Ver mais, e os sites da busca aparecem numa grade compacta." },
+			{ kind: "feat", text: "O Google Agenda ganhou uma aba própria em Configurações, separada de Notificações. Quem volta do login do Google cai direto nela." },
+			{ kind: "improvement", text: "Em Configurações › Notificações, o botão de salvar passou a ser a mesma barra Descartar e Salvar das outras telas, com aviso ao sair com alterações não salvas. A tela usa a largura toda, como as demais abas." },
+			{ kind: "improvement", text: "A barra Descartar e Salvar deixou de ficar flutuando por cima dos campos enquanto você rola a tela: ela fica logo abaixo do formulário." },
+			{ kind: "improvement", text: "A faixa de nova versão aparece sempre que o app é aberto e volta a cada 6 horas depois de Agora não, em vez de sumir até a versão seguinte." },
+			{ kind: "improvement", text: "Depois de atualizar o app, a tela nova aparece sem precisar limpar o cache do navegador." },
+			{ kind: "improvement", text: "Na tela Sobre, os cartões do projeto e do autor ficaram menores, e há um cartão de e-mail que copia o endereço ao clicar." },
+			{ kind: "fix", text: "No currículo adaptado, o cargo, o período, a empresa e a formação voltam a ser os do currículo original; da IA fica só o texto reescrito de cada experiência." },
+			{ kind: "fix", text: "No currículo adaptado, a frase de um bullet não aparece mais repetida no contexto do cargo, mesmo quando a IA acrescenta a lista de tecnologias no fim." },
+		],
+	},
+	{
 		version: "1.1.15",
 		date: "2026-11-27",
 		summary: "Novo menu Ajuda com uma verificação de tudo que o app precisa para funcionar, vagas com ordenação e sugestões paginadas, currículo adaptado com contatos, formação e idiomas no lugar certo, e proteção contra duas cópias do app usando o mesmo banco.",

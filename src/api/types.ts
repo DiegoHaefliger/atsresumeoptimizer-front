@@ -64,6 +64,7 @@ export type AiConnectionTestRequest = components["schemas"]["AiConnectionTestReq
 export type AiConnectionTestResult = components["schemas"]["AiConnectionTestResult"];
 export type AiProvider = AiProviderRequest["provider"];
 export type AiModelList = components["schemas"]["AiModelList"];
+export type AiFailureKind = NonNullable<AiConnectionTestResult["failureKind"]>;
 
 export type ResumeSummary = components["schemas"]["ResumeSummary"];
 export type ResumeOrigin = NonNullable<ResumeSummary["origin"]>;
